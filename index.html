@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online - Sumatif Akhir Semester IPA Kelas IX</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast / Notification Banner -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Custom Modal Overlay -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 transform transition-all">
+            <div id="modal-icon" class="w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto"></div>
+            <h3 id="modal-title" class="text-xl font-bold text-center text-slate-900 mb-2"></h3>
+            <p id="modal-message" class="text-sm text-slate-600 text-center mb-6 leading-relaxed"></p>
+            <div id="modal-input-wrapper" class="hidden mb-5">
+                <input type="text" id="modal-input" class="w-full px-4 py-3 border border-slate-300 rounded-xl text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="KETIK TOKEN DI SINI">
+            </div>
+            <div id="modal-actions" class="flex gap-3 justify-center"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: LOGIN SCREEN (SISWA & ADMIN) -->
+    <!-- ===================================================================== -->
+    <div id="view-login" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 max-w-md w-full overflow-hidden">
+            <!-- Header Tanpa Logo Sekolah -->
+            <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 p-7 text-white text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-semibold tracking-wide mb-3">
+                    <span>CBT EXAM SYSTEM • TA 2026/2027</span>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight">SUMATIF AKHIR SEMESTER</h1>
+                <p class="text-emerald-100 text-sm mt-1">Mata Pelajaran: Ilmu Pengetahuan Alam (IPA) • Kelas IX</p>
+            </div>
+
+            <!-- Role Switcher Tabs -->
+            <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+                <button type="button" id="tab-siswa" onclick="switchLoginRole('siswa')" class="py-3.5 text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white transition-all">
+                    Login Siswa
+                </button>
+                <button type="button" id="tab-admin" onclick="switchLoginRole('admin')" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all">
+                    Login Admin / Guru
+                </button>
+            </div>
+
+            <!-- Form Login Siswa -->
+            <form id="form-login-siswa" onsubmit="handleSiswaLogin(event)" class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span><strong>Mode Ujian Aman:</strong> Jangan berpindah tab atau membuka aplikasi lain saat ujian berlangsung. Aplikasi akan otomatis tertutup jika terdeteksi keluar layar. Batas pengerjaan maksimal <strong>2 kali</strong>.</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa</label>
+                    <input type="text" id="input-nama" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent text-sm font-medium">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                        <input type="text" id="input-kelas" required placeholder="Contoh: IX-A" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent text-sm font-medium uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nomor Absen</label>
+                        <input type="number" id="input-absen" required min="1" max="60" placeholder="Contoh: 12" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent text-sm font-medium">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="btn-start-exam" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                        <span>Mulai Mengerjakan (60 Menit)</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                </div>
+                <p id="db-status-text" class="text-center text-[11px] text-slate-400">Menghubungkan ke server ujian...</p>
+            </form>
+
+            <!-- Form Login Admin (Hanya Password) -->
+            <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="p-6 space-y-5 hidden">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Administrator</label>
+                    <input type="password" id="input-admin-pass" required placeholder="Masukkan password admin" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent text-sm font-medium">
+                </div>
+                <button type="submit" class="w-full py-3.5 px-5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-lg transition-all">
+                    Masuk Panel Guru / Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: EXAM WORKSPACE (SISWA) -->
+    <!-- ===================================================================== -->
+    <div id="view-exam" class="hidden flex-1 flex flex-col min-h-screen bg-slate-100">
+        <!-- Top Sticky Exam Header -->
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm">
+                        IPA 9
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-sm sm:text-base leading-tight" id="header-student-name">Nama Siswa</h2>
+                        <p class="text-xs text-slate-500" id="header-student-meta">Kelas • Absen • Percobaan ke-1</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Countdown Timer -->
+                    <div id="timer-box" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono font-bold text-sm sm:text-base">
+                        <svg class="w-4 h-4 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span id="timer-display">60:00</span>
+                    </div>
+
+                    <!-- Tombol Keluar (Wajib Token SANXH) -->
+                    <button type="button" onclick="promptExitToken()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Exam Content Grid -->
+        <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Question Card -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+                <!-- Section Badge & Number -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                    <span id="q-section-badge" class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">
+                        Bagian A • Pilihan Ganda
+                    </span>
+                    <span id="q-number-label" class="text-sm font-extrabold text-slate-700">
+                        Soal 1 dari 25
+                    </span>
+                </div>
+
+                <!-- Question Body & Illustrations -->
+                <div id="q-content" class="space-y-4 text-slate-800 text-sm sm:text-base leading-relaxed">
+                    <!-- Dynamic Question Text & SVG -->
+                </div>
+
+                <!-- Answer Input Area -->
+                <div id="q-options" class="mt-6 space-y-3">
+                    <!-- Dynamic Options -->
+                </div>
+
+                <!-- Navigation Footer -->
+                <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <button type="button" id="btn-prev" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Sebelumnya</span>
+                    </button>
+
+                    <button type="button" id="btn-next" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center gap-1.5 shadow-sm">
+                        <span>Selanjutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+
+                    <!-- Tombol Kirim Jawaban HANYA MUNCUL di Nomor Terakhir -->
+                    <button type="button" id="btn-submit-exam" onclick="confirmSubmitExam()" class="hidden px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm items-center gap-2 shadow-lg shadow-blue-600/25">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Kirim Jawaban</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Question Navigator Matrix -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                    <span>Navigasi Nomor Soal</span>
+                    <span id="answered-counter" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">0 / 25 Terjawab</span>
+                </h3>
+                
+                <div id="question-grid" class="grid grid-cols-5 gap-2 mb-4">
+                    <!-- Dynamic Number Buttons 1..25 -->
+                </div>
+
+                <div class="text-xs text-slate-500 space-y-1.5 pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span>
+                        <span>Sudah dijawab</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded border-2 border-blue-600 bg-blue-50 inline-block"></span>
+                        <span>Sedang dibuka</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                        <span>Belum dijawab</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: STUDENT COMPLETION LOCK SCREEN (NO ANSWERS SHOWN) -->
+    <!-- ===================================================================== -->
+    <div id="view-submitted" class="hidden flex-1 flex items-center justify-center p-4 bg-slate-100">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-md w-full p-8 text-center">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Jawaban Berhasil Dikirim!</h2>
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                Terima kasih telah mengerjakan <strong>Sumatif Akhir Semester (SAS) IPA Kelas IX</strong>. Jawaban Anda telah tersimpan ke dalam database.
+            </p>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-left text-xs space-y-2 mb-6">
+                <div class="flex justify-between"><span class="text-slate-500">Nama Siswa:</span><span id="done-nama" class="font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Kelas / Absen:</span><span id="done-kelas" class="font-bold text-slate-800">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Status Ujian:</span><span class="font-bold text-emerald-700">Tersimpan Aman</span></div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 mb-6">
+                Silakan masukkan <strong>Token Keluar</strong> dari pengawas untuk mengakhiri sesi dan kembali ke halaman awal.
+            </div>
+            <button type="button" onclick="promptExitToken(true)" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg transition-all">
+                Masukkan Token Keluar
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: ADMIN / GURU DASHBOARD -->
+    <!-- ===================================================================== -->
+    <div id="view-admin" class="hidden flex-1 flex flex-col min-h-screen bg-slate-100">
+        <header class="bg-slate-900 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Panel Guru & Administrator</span>
+                    <h1 class="text-lg sm:text-xl font-extrabold">Dashboard Hasil SAS IPA Kelas IX</h1>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button type="button" onclick="switchAdminTab('results')" id="admin-tab-results" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold">
+                        Data Nilai & Akses Siswa
+                    </button>
+                    <button type="button" onclick="switchAdminTab('answerkey')" id="admin-tab-key" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold">
+                        Kunci Jawaban Master
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+            <!-- Sub-tab 1: Results & Attempt Unlock -->
+            <div id="admin-panel-results" class="space-y-6">
+                <!-- Info Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Total Pengerjaan Masuk</p>
+                        <p id="stat-total-submissions" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Siswa Terkunci (> 2x Percobaan)</p>
+                        <p id="stat-locked-students" class="text-3xl font-extrabold text-rose-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">Export Rekap Nilai</p>
+                            <p class="text-xs text-slate-500 mt-1">Unduh file CSV untuk Excel</p>
+                        </div>
+                        <button type="button" onclick="exportResultsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+                            Unduh CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manajemen Batas Akses Siswa (Maksimal 2x) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-base">Kontrol Akses Percobaan Siswa (Maksimal 2 Kali)</h2>
+                            <p class="text-xs text-slate-500">Jika siswa sudah mencapai batas 2 kali (termasuk akibat pelanggaran pindah tab), klik <strong>Buka Akses Ujian</strong> agar siswa dapat masuk kembali.</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">Kelas</th>
+                                    <th class="py-3 px-4">No. Absen</th>
+                                    <th class="py-3 px-4">Jumlah Percobaan</th>
+                                    <th class="py-3 px-4">Status Akses</th>
+                                    <th class="py-3 px-4 text-right">Aksi Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-student-limits" class="divide-y divide-slate-100">
+                                <tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Belum ada data siswa login.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabel Hasil Jawaban Siswa -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200">
+                        <h2 class="font-bold text-slate-900 text-base">Hasil Pengerjaan Ujian Siswa (Database)</h2>
+                        <p class="text-xs text-slate-500">Nilai otomatis mencakup Bagian A, B, C, dan D (Skor Objektif Maksimal: 75 Poin). Bagian E (Uraian) dapat diperiksa pada tombol Detail Jawaban.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                                    <th class="py-3 px-4">Waktu Kirim</th>
+                                    <th class="py-3 px-4">Nama Siswa</th>
+                                    <th class="py-3 px-4">Kelas / Absen</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Skor Objektif</th>
+                                    <th class="py-3 px-4 text-right">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-exam-results" class="divide-y divide-slate-100">
+                                <tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Belum ada hasil ujian yang masuk.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tab 2: Master Kunci Jawaban -->
+            <div id="admin-panel-key" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-1">Kunci Jawaban & Pembahasan Master Soal SAS IPA Kelas IX</h2>
+                    <p class="text-xs text-slate-500 mb-6">Halaman ini hanya dapat diakses oleh Guru / Admin.</p>
+                    <div id="answer-key-container" class="space-y-6">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Detail Modal for Admin to Inspect Student Answers -->
+    <div id="admin-detail-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 id="detail-modal-title" class="font-bold text-slate-900 text-base">Detail Jawaban Siswa</h3>
+                    <p id="detail-modal-subtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <button type="button" onclick="closeDetailModal()" class="p-2 rounded-lg hover:bg-slate-200 text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-4 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FIREBASE & APPLICATION LOGIC -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Konfigurasi Firebase dari Environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'smp-sas-ipa9-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // In-memory fallback jika environment offline/sandbox tanpa config
+        let localFallbackLimits = {};
+        let localFallbackResults = [];
+
+        async function initDatabase() {
+            const statusEl = document.getElementById('db-status-text');
+            if (!firebaseConfig) {
+                statusEl.textContent = "Mode Database Lokal Aktif";
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                statusEl.textContent = "Terhubung ke Database Ujian Aman";
+                statusEl.classList.replace('text-slate-400', 'text-emerald-600');
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                statusEl.textContent = "Database siap (Mode Cadangan)";
+            }
+        }
+
+        // Expose DB helper functions to window
+        window.dbService = {
+            getStudentKey: (nama, kelas, absen) => {
+                const cleanNama = nama.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+                const cleanKelas = kelas.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                const cleanAbsen = String(absen).trim();
+                return `${cleanKelas}_${cleanAbsen}_${cleanNama}`;
+            },
+
+            async checkAndIncrementAttempt(nama, kelas, absen) {
+                const key = this.getStudentKey(nama, kelas, absen);
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_limits', key);
+                    const snap = await getDoc(docRef);
+                    let attempts = 0;
+                    if (snap.exists()) {
+                        attempts = snap.data().attempts || 0;
+                    }
+                    if (attempts >= 2) {
+                        return { allowed: false, attempts };
+                    }
+                    const newAttempts = attempts + 1;
+                    await setDoc(docRef, {
+                        key,
+                        nama: nama.trim(),
+                        kelas: kelas.trim().toUpperCase(),
+                        absen: String(absen).trim(),
+                        attempts: newAttempts,
+                        lastAttemptAt: new Date().toISOString()
+                    }, { merge: true });
+                    return { allowed: true, attempts: newAttempts };
+                } else {
+                    const current = localFallbackLimits[key]?.attempts || 0;
+                    if (current >= 2) return { allowed: false, attempts: current };
+                    localFallbackLimits[key] = {
+                        key,
+                        nama: nama.trim(),
+                        kelas: kelas.trim().toUpperCase(),
+                        absen: String(absen).trim(),
+                        attempts: current + 1,
+                        lastAttemptAt: new Date().toISOString()
+                    };
+                    return { allowed: true, attempts: current + 1 };
+                }
+            },
+
+            async saveExamResult(payload) {
+                if (db && currentUser) {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+                    await addDoc(colRef, payload);
+                } else {
+                    localFallbackResults.unshift({ id: 'local_' + Date.now(), ...payload });
+                }
+            },
+
+            async resetStudentAttempts(key) {
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_limits', key);
+                    await updateDoc(docRef, {
+                        attempts: 0,
+                        unlockedAt: new Date().toISOString()
+                    });
+                } else if (localFallbackLimits[key]) {
+                    localFallbackLimits[key].attempts = 0;
+                }
+            },
+
+            subscribeAdminData(onLimitsUpdate, onResultsUpdate) {
+                if (db && currentUser) {
+                    const limitsCol = collection(db, 'artifacts', appId, 'public', 'data', 'student_limits');
+                    const resultsCol = collection(db, 'artifacts', appId, 'public', 'data', 'exam_results');
+
+                    const unsub1 = onSnapshot(limitsCol, (snapshot) => {
+                        const list = [];
+                        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                        list.sort((a, b) => (b.lastAttemptAt || '').localeCompare(a.lastAttemptAt || ''));
+                        onLimitsUpdate(list);
+                    }, (err) => console.error("Limits listener error:", err));
+
+                    const unsub2 = onSnapshot(resultsCol, (snapshot) => {
+                        const list = [];
+                        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                        list.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+                        onResultsUpdate(list);
+                    }, (err) => console.error("Results listener error:", err));
+
+                    return () => { unsub1(); unsub2(); };
+                } else {
+                    onLimitsUpdate(Object.values(localFallbackLimits));
+                    onResultsUpdate(localFallbackResults);
+                    return () => {};
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDatabase();
+        });
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- MASTER SOAL, KUNCI JAWABAN, KEAMANAN & KONTROL UI -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. MASTER SOAL LENGKAP (SESUAI DOKUMEN MASTER SAS IPA-BIO 9)
+        // ---------------------------------------------------------------------
+        const EXAM_QUESTIONS = [
+            // ================= BAGIAN A: PILIHAN GANDA (1 - 5) =================
+            {
+                id: 1,
+                section: "Bagian A • Pilihan Ganda (Pilih 1 jawaban benar)",
+                type: "single",
+                points: 3,
+                text: "Bagian yang berfungsi untuk menggerakkan sperma agar mampu bergerak maju menuju sel telur ditunjukkan oleh nomor ......",
+                illustration: `
+                    <div class="my-3 p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col items-center">
+                        <svg viewBox="0 0 520 140" class="w-full max-w-md h-auto">
+                            <!-- Kepala Sperma (3) -->
+                            <ellipse cx="65" cy="55" rx="35" ry="22" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+                            <!-- Akrosom (5) -->
+                            <path d="M 30 55 C 30 38, 55 33, 75 35 C 55 37, 38 45, 38 55 C 38 65, 55 73, 75 75 C 55 77, 30 72, 30 55 Z" fill="#64748b"/>
+                            <!-- Inti Sel (4) -->
+                            <ellipse cx="68" cy="55" rx="22" ry="14" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Bagian Tengah / Mitokondria (2) -->
+                            <rect x="100" y="47" width="75" height="16" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                            <line x1="112" y1="47" x2="112" y2="63" stroke="#475569" stroke-width="2"/>
+                            <line x1="125" y1="47" x2="125" y2="63" stroke="#475569" stroke-width="2"/>
+                            <line x1="138" y1="47" x2="138" y2="63" stroke="#475569" stroke-width="2"/>
+                            <line x1="151" y1="47" x2="151" y2="63" stroke="#475569" stroke-width="2"/>
+                            <line x1="164" y1="47" x2="164" y2="63" stroke="#475569" stroke-width="2"/>
+                            <!-- Ekor / Flagela (1) -->
+                            <path d="M 175 55 Q 230 55, 265 72 T 355 45 T 445 68 T 495 52" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Label Garis & Angka -->
+                            <line x1="48" y1="35" x2="48" y2="18" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="48" y="14" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">5</text>
+                            <line x1="78" y1="45" x2="95" y2="20" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="98" y="16" text-anchor="start" font-size="13" font-weight="bold" fill="#0f172a">4</text>
+                            <!-- Kurung Bawah 3, 2, 1 -->
+                            <path d="M 30 85 L 30 93 L 98 93 L 98 85" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="64" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">3</text>
+                            <path d="M 102 85 L 102 93 L 174 93 L 174 85" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="138" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">2</text>
+                            <path d="M 178 85 L 178 93 L 495 93 L 495 85" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="336" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">1</text>
+                        </svg>
+                        <span class="text-[11px] text-slate-400 italic">Struktur Sel Sperma</span>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "1" },
+                    { key: "b", text: "2" },
+                    { key: "c", text: "3" },
+                    { key: "d", text: "4" }
+                ],
+                correct: "a",
+                explanation: "Nomor 1 adalah ekor (flagela) yang berfungsi menggerakkan sperma maju menuju sel telur."
+            },
+            {
+                id: 2,
+                section: "Bagian A • Pilihan Ganda (Pilih 1 jawaban benar)",
+                type: "single",
+                points: 3,
+                text: "Urutan perjalanan sperma dari tempat pembentukan hingga keluar dari tubuh yang benar adalah ....",
+                options: [
+                    { key: "a", text: "Testis – vas deferens – epididimis – uretra" },
+                    { key: "b", text: "Testis – epididimis – vas deferens – uretra" },
+                    { key: "c", text: "Epididimis – testis – uretra – vas deferens" },
+                    { key: "d", text: "Vas deferens – epididimis – testis – uretra" }
+                ],
+                correct: "b",
+                explanation: "Sperma dibentuk di testis, dimatangkan di epididimis, disalurkan melalui vas deferens, dan dikeluarkan lewat uretra."
+            },
+            {
+                id: 3,
+                section: "Bagian A • Pilihan Ganda (Pilih 1 jawaban benar)",
+                type: "single",
+                points: 3,
+                text: "Bagian tepi saluran telur terdiri dari rangkaian berumbai halus yang disebut fimbrai. Fungsi fimbrai adalah ....",
+                options: [
+                    { key: "a", text: "tempat pematangan ovum" },
+                    { key: "b", text: "menghasilkan hormon estrogen dan progesteron" },
+                    { key: "c", text: "menghasilkan sel telur" },
+                    { key: "d", text: "menangkap sel telur yang dilepaskan indung telur" }
+                ],
+                correct: "d",
+                explanation: "Fimbrai (rumbai-rumbai pada infundibulum tuba falopi) berfungsi menangkap sel telur yang dilepaskan oleh ovarium saat ovulasi."
+            },
+            {
+                id: 4,
+                section: "Bagian A • Pilihan Ganda (Pilih 1 jawaban benar)",
+                type: "single",
+                points: 3,
+                text: "Kelenjar hipofisis menghasilkan hormon yang merangsang pertumbuhan dan pematangan folikel di ovarium pada awal siklus menstruasi. Hormon tersebut adalah ....",
+                options: [
+                    { key: "a", text: "FSH" },
+                    { key: "b", text: "LH" },
+                    { key: "c", text: "Progesteron" },
+                    { key: "d", text: "Testosteron" }
+                ],
+                correct: "a",
+                explanation: "FSH (Follicle Stimulating Hormone) dihasilkan kelenjar hipofisis untuk merangsang perkembangan folikel di ovarium."
+            },
+            {
+                id: 5,
+                section: "Bagian A • Pilihan Ganda (Pilih 1 jawaban benar)",
+                type: "single",
+                points: 3,
+                text: "Menstruasi terjadi apabila sel telur tidak dibuahi. Penyebab luruhnya dinding endometrium pada peristiwa tersebut adalah ....",
+                options: [
+                    { key: "a", text: "Kadar LH meningkat tajam" },
+                    { key: "b", text: "Kadar FSH meningkat tajam" },
+                    { key: "c", text: "Kadar estrogen dan progesteron menurun" },
+                    { key: "d", text: "Kadar estrogen dan progesteron meningkat" }
+                ],
+                correct: "c",
+                explanation: "Jika tidak terjadi pembuahan, korpus luteum berdegenerasi sehingga kadar hormon estrogen dan progesteron menurun drastis dan dinding endometrium meluruh."
+            },
+
+            // ================= BAGIAN B: PILIHAN GANDA KOMPLEKS (6 - 10) =================
+            {
+                id: 6,
+                section: "Bagian B • Pilihan Ganda Kompleks (Pilih lebih dari satu jawaban benar)",
+                type: "multiple",
+                points: 4,
+                text: "Perhatikan gambar jalur perjalanan sperma! Pernyataan yang benar sesuai gambar adalah ....",
+                illustration: `
+                    <div class="my-3 p-4 bg-amber-50/70 border border-amber-300 rounded-2xl">
+                        <p class="text-center font-bold text-amber-900 text-sm mb-3">Jalur Perjalanan Sperma</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-white font-bold text-xs sm:text-sm">
+                            <div class="bg-orange-500 p-3 rounded-xl shadow-sm"><span class="block text-[10px] opacity-80">1</span>Testis</div>
+                            <div class="bg-purple-600 p-3 rounded-xl shadow-sm"><span class="block text-[10px] opacity-80">2</span>Epididimis</div>
+                            <div class="bg-blue-600 p-3 rounded-xl shadow-sm"><span class="block text-[10px] opacity-80">3</span>Vas deferens</div>
+                            <div class="bg-amber-500 p-3 rounded-xl shadow-sm"><span class="block text-[10px] opacity-80">4</span>Uretra</div>
+                        </div>
+                        <p class="text-center text-xs italic text-slate-600 mt-2.5">Sperma dibentuk, dimatangkan, lalu dikeluarkan</p>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "Testis merupakan tempat pembentukan sperma" },
+                    { key: "b", text: "Epididimis merupakan tempat sperma dimatangkan dan disimpan sementara" },
+                    { key: "c", text: "Vas deferens merupakan tempat pembentukan sperma" },
+                    { key: "d", text: "Uretra menyalurkan sperma keluar dari tubuh" }
+                ],
+                correct: ["a", "b", "d"],
+                explanation: "Pernyataan benar: A, B, dan D. Vas deferens adalah saluran penghubung dari epididimis ke uretra, bukan tempat pembentukan."
+            },
+            {
+                id: 7,
+                section: "Bagian B • Pilihan Ganda Kompleks (Pilih lebih dari satu jawaban benar)",
+                type: "multiple",
+                points: 4,
+                text: "Perhatikan gambar perbandingan organ berikut! Pernyataan yang benar sesuai gambar adalah ....",
+                illustration: `
+                    <div class="my-3 p-4 bg-amber-50/70 border border-amber-300 rounded-2xl">
+                        <p class="text-center font-bold text-amber-900 text-sm mb-3">Organ Penghasil Sel Kelamin dan Hormon</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-white border-2 border-blue-500 rounded-xl overflow-hidden">
+                                <div class="bg-blue-600 text-white font-bold text-center py-1.5">LAKI-LAKI</div>
+                                <div class="p-3 text-center space-y-2">
+                                    <div class="inline-block px-4 py-1.5 rounded-full bg-orange-200 border border-orange-700 font-bold">Testis</div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <div class="bg-blue-50 border border-blue-200 p-2 rounded-lg font-medium">Sperma</div>
+                                        <div class="bg-blue-50 border border-blue-200 p-2 rounded-lg font-medium">Hormon testosteron</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-white border-2 border-rose-500 rounded-xl overflow-hidden">
+                                <div class="bg-rose-600 text-white font-bold text-center py-1.5">PEREMPUAN</div>
+                                <div class="p-3 text-center space-y-2">
+                                    <div class="inline-block px-4 py-1.5 rounded-full bg-amber-200 border border-amber-700 font-bold">Ovarium</div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <div class="bg-rose-50 border border-rose-200 p-2 rounded-lg font-medium">Sel telur</div>
+                                        <div class="bg-rose-50 border border-rose-200 p-2 rounded-lg font-medium">Estrogen & progesteron</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "Testis dan ovarium sama-sama menghasilkan sel kelamin" },
+                    { key: "b", text: "Testis menghasilkan sperma dan hormon testosteron" },
+                    { key: "c", text: "Ovarium hanya menghasilkan sel telur dan tidak menghasilkan hormon" },
+                    { key: "d", text: "Ovarium menghasilkan hormon estrogen dan progesteron" }
+                ],
+                correct: ["a", "b", "d"],
+                explanation: "Pernyataan benar: A, B, dan D. Ovarium menghasilkan sel telur sekaligus hormon estrogen dan progesteron."
+            },
+            {
+                id: 8,
+                section: "Bagian B • Pilihan Ganda Kompleks (Pilih lebih dari satu jawaban benar)",
+                type: "multiple",
+                points: 4,
+                text: "Perhatikan gambar proses dari ovulasi hingga implantasi! Pernyataan yang benar sesuai gambar adalah ....",
+                illustration: `
+                    <div class="my-3 p-4 bg-amber-50/70 border border-amber-300 rounded-2xl text-center">
+                        <p class="font-bold text-amber-900 text-sm mb-2">Dari Ovulasi hingga Implantasi</p>
+                        <svg viewBox="0 0 460 150" class="w-full max-w-md mx-auto h-auto">
+                            <!-- Ovarium -->
+                            <ellipse cx="75" cy="95" rx="42" ry="34" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+                            <text x="75" y="142" text-anchor="middle" font-size="12" font-weight="bold">Ovarium</text>
+                            <!-- Tuba Falopi -->
+                            <path d="M 110 72 Q 190 42, 295 62" fill="none" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
+                            <text x="200" y="92" text-anchor="middle" font-size="12" font-weight="bold">Tuba falopi</text>
+                            <!-- Uterus -->
+                            <path d="M 295 50 Q 370 35, 425 55 Q 435 105, 370 130 Q 305 105, 295 50 Z" fill="#fda4af" stroke="#be123c" stroke-width="2"/>
+                            <path d="M 320 62 Q 370 52, 405 65 Q 410 98, 370 116 Q 330 98, 320 62 Z" fill="#be123c"/>
+                            <text x="370" y="145" text-anchor="middle" font-size="12" font-weight="bold">Uterus</text>
+                            <!-- Tahap 1 Ovulasi -->
+                            <circle cx="95" cy="55" r="11" fill="#fff" stroke="#be123c" stroke-width="2"/>
+                            <text x="95" y="59" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+                            <!-- Tahap 2 Pembuahan -->
+                            <circle cx="195" cy="48" r="11" fill="#fff" stroke="#be123c" stroke-width="2"/>
+                            <text x="195" y="52" text-anchor="middle" font-size="11" font-weight="bold">2</text>
+                            <!-- Tahap 3 Implantasi -->
+                            <circle cx="370" cy="75" r="11" fill="#6ee7b7" stroke="#065f46" stroke-width="2"/>
+                            <circle cx="370" cy="42" r="11" fill="#fff" stroke="#be123c" stroke-width="2"/>
+                            <text x="370" y="46" text-anchor="middle" font-size="11" font-weight="bold">3</text>
+                        </svg>
+                        <p class="text-xs text-amber-900 mt-1">① Ovulasi &nbsp;•&nbsp; ② Pembuahan &nbsp;•&nbsp; ③ Implantasi</p>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "Sel telur dilepaskan dari ovarium pada tahap ovulasi" },
+                    { key: "b", text: "Pembuahan terjadi di dalam tuba falopi" },
+                    { key: "c", text: "Embrio menempel pada endometrium uterus" },
+                    { key: "d", text: "Embrio menempel di dalam vagina" }
+                ],
+                correct: ["a", "b", "c"],
+                explanation: "Pernyataan benar: A, B, dan C. Implantasi embrio terjadi di dinding endometrium uterus, bukan di vagina."
+            },
+            {
+                id: 9,
+                section: "Bagian B • Pilihan Ganda Kompleks (Pilih lebih dari satu jawaban benar)",
+                type: "multiple",
+                points: 4,
+                text: "Perhatikan bagan pengaturan hormon siklus menstruasi! Pernyataan yang benar sesuai bagan adalah ....",
+                illustration: `
+                    <div class="my-3 p-4 bg-amber-50/70 border border-amber-300 rounded-2xl text-center">
+                        <p class="font-bold text-amber-900 text-sm mb-3">Pengaturan Hormon Siklus Menstruasi</p>
+                        <div class="max-w-xs mx-auto space-y-1.5 text-xs font-bold">
+                            <div class="bg-indigo-600 text-white py-2.5 px-4 rounded-xl">Kelenjar hipofisis (otak)</div>
+                            <div class="text-indigo-800">↓ FSH dan LH</div>
+                            <div class="bg-amber-500 text-white py-2.5 px-4 rounded-xl">Ovarium</div>
+                            <div class="text-rose-800">↓ Estrogen dan progesteron</div>
+                            <div class="bg-rose-600 text-white py-2.5 px-4 rounded-xl">Uterus (endometrium)</div>
+                        </div>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "Hipofisis menghasilkan hormon FSH dan LH" },
+                    { key: "b", text: "Ovarium menghasilkan hormon estrogen dan progesteron" },
+                    { key: "c", text: "Progesteron dihasilkan oleh kelenjar hipofisis" },
+                    { key: "d", text: "Testosteron mengatur siklus menstruasi" }
+                ],
+                correct: ["a", "b"],
+                explanation: "Pernyataan benar: A dan B. Hipofisis menghasilkan FSH & LH, sedangkan ovarium menghasilkan estrogen & progesteron."
+            },
+            {
+                id: 10,
+                section: "Bagian B • Pilihan Ganda Kompleks (Pilih lebih dari satu jawaban benar)",
+                type: "multiple",
+                points: 4,
+                text: "Perhatikan roda siklus menstruasi berikut! Pernyataan yang benar sesuai gambar adalah ....",
+                illustration: `
+                    <div class="my-3 p-4 bg-amber-50/70 border border-amber-300 rounded-2xl">
+                        <p class="text-center font-bold text-amber-900 text-sm mb-3">Roda Siklus Menstruasi (28 hari)</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div class="bg-rose-500 text-white p-2.5 rounded-xl font-semibold">Menstruasi<br><span class="font-normal opacity-90">hari 1–5</span></div>
+                            <div class="bg-amber-400 text-slate-900 p-2.5 rounded-xl font-semibold">Fase folikuler<br><span class="font-normal">hari 6–13</span></div>
+                            <div class="bg-emerald-600 text-white p-2.5 rounded-xl font-semibold">Ovulasi<br><span class="font-normal opacity-90">hari 14</span></div>
+                            <div class="bg-blue-600 text-white p-2.5 rounded-xl font-semibold">Fase luteal<br><span class="font-normal opacity-90">hari 15–28</span></div>
+                        </div>
+                    </div>
+                `,
+                options: [
+                    { key: "a", text: "Menstruasi berlangsung pada hari ke-1 sampai ke-5" },
+                    { key: "b", text: "Ovulasi terjadi sekitar hari ke-14" },
+                    { key: "c", text: "Fase luteal berlangsung pada hari ke-6 sampai ke-13" },
+                    { key: "d", text: "Fase luteal terjadi setelah ovulasi, yaitu hari ke-15 sampai ke-28" }
+                ],
+                correct: ["a", "b", "d"],
+                explanation: "Pernyataan benar: A, B, dan D. Hari ke-6 sampai ke-13 adalah fase folikuler."
+            },
+
+            // ================= BAGIAN C: BENAR / SALAH (11 - 15) =================
+            {
+                id: 11,
+                section: "Bagian C • Benar atau Salah",
+                type: "boolean",
+                points: 4,
+                text: "Skrotum menjaga suhu testis tetap sedikit lebih rendah daripada suhu tubuh agar sperma dapat terbentuk optimal.",
+                correct: "B",
+                explanation: "Benar (B). Suhu optimal pembentukan sperma (spermatogenesis) sekitar 2°C lebih rendah dari suhu inti tubuh."
+            },
+            {
+                id: 12,
+                section: "Bagian C • Benar atau Salah",
+                type: "boolean",
+                points: 4,
+                text: "Sperma dimatangkan dan disimpan sementara di dalam vas deferens.",
+                correct: "S",
+                explanation: "Salah (S). Tempat pematangan dan penyimpanan sementara sperma adalah epididimis, bukan vas deferens."
+            },
+            {
+                id: 13,
+                section: "Bagian C • Benar atau Salah",
+                type: "boolean",
+                points: 4,
+                text: "Fertilisasi pada sistem reproduksi perempuan umumnya terjadi di dalam uterus.",
+                correct: "S",
+                explanation: "Salah (S). Fertilisasi (pembuahan) umumnya terjadi di dalam saluran telur (tuba falopi / oviduk)."
+            },
+            {
+                id: 14,
+                section: "Bagian C • Benar atau Salah",
+                type: "boolean",
+                points: 4,
+                text: "Lonjakan hormon LH sebelum ovulasi memicu pelepasan sel telur dari ovarium.",
+                correct: "B",
+                explanation: "Benar (B). Peningkatan tajam hormon LH (LH surge) sekitar hari ke-13/14 memicu terjadinya ovulasi."
+            },
+            {
+                id: 15,
+                section: "Bagian C • Benar atau Salah",
+                type: "boolean",
+                points: 4,
+                text: "Menstruasi terjadi karena kadar estrogen dan progesteron meningkat tajam.",
+                correct: "S",
+                explanation: "Salah (S). Menstruasi terjadi karena kadar estrogen dan progesteron menurun drastis."
+            },
+
+            // ================= BAGIAN D: MENJODOHKAN (16 - 20) =================
+            {
+                id: 16,
+                section: "Bagian D • Menjodohkan Pernyataan",
+                type: "matching",
+                points: 4,
+                text: "Tempat pematangan dan penyimpanan sementara sperma ........",
+                choices: ["Ovarium", "Uterus", "Epididimis", "Progesteron", "FSH", "LH"],
+                correct: "Epididimis",
+                explanation: "Epididimis adalah saluran berkelok-kelok di belakang testis tempat pematangan dan penyimpanan sementara sperma."
+            },
+            {
+                id: 17,
+                section: "Bagian D • Menjodohkan Pernyataan",
+                type: "matching",
+                points: 4,
+                text: "Organ penghasil sel telur dan hormon estrogen ........",
+                choices: ["Ovarium", "Uterus", "Epididimis", "Progesteron", "FSH", "LH"],
+                correct: "Ovarium",
+                explanation: "Ovarium (indung telur) menghasilkan ovum serta hormon estrogen dan progesteron."
+            },
+            {
+                id: 18,
+                section: "Bagian D • Menjodohkan Pernyataan",
+                type: "matching",
+                points: 4,
+                text: "Tempat menempel dan berkembangnya embrio hingga janin lahir ........",
+                choices: ["Ovarium", "Uterus", "Epididimis", "Progesteron", "FSH", "LH"],
+                correct: "Uterus",
+                explanation: "Uterus (rahim) adalah tempat menempelnya embrio (implantasi) dan berkembangnya janin."
+            },
+            {
+                id: 19,
+                section: "Bagian D • Menjodohkan Pernyataan",
+                type: "matching",
+                points: 4,
+                text: "Hormon yang merangsang pematangan folikel di ovarium ........",
+                choices: ["Ovarium", "Uterus", "Epididimis", "Progesteron", "FSH", "LH"],
+                correct: "FSH",
+                explanation: "FSH (Follicle Stimulating Hormone) merangsang pertumbuhan dan pematangan folikel."
+            },
+            {
+                id: 20,
+                section: "Bagian D • Menjodohkan Pernyataan",
+                type: "matching",
+                points: 4,
+                text: "Hormon yang menebalkan dan mempertahankan endometrium setelah ovulasi ........",
+                choices: ["Ovarium", "Uterus", "Epididimis", "Progesteron", "FSH", "LH"],
+                correct: "Progesteron",
+                explanation: "Progesteron berperan menebalkan serta mempertahankan dinding endometrium rahim setelah ovulasi."
+            },
+
+            // ================= BAGIAN E: URAIAN (21 - 25) =================
+            {
+                id: 21,
+                section: "Bagian E • Uraian",
+                type: "essay",
+                points: 5,
+                text: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 text-xs sm:text-sm">
+                        <p class="font-bold text-slate-900 mb-1">Bacalah teks berikut dengan saksama! — Celana Ketat dan Kualitas Sperma</p>
+                        <p>Bima gemar memakai celana ketat dan sering berendam air hangat setelah berolahraga. Pamannya, seorang dokter, mengingatkan bahwa kebiasaan itu dapat menurunkan kualitas sperma karena testis sangat peka terhadap suhu. Testis sengaja berada di luar rongga perut, dibungkus kantung kulit tertentu, dan sperma yang baru terbentuk menuju organ berbentuk saluran berkelok-kelok untuk dimatangkan dan disimpan sementara.</p>
+                    </div>
+                    <p class="font-semibold">Pertanyaan:</p>
+                    <p>a. Perhatikan gambar! Sebutkan nama bagian bernomor <strong>1, 2, dan 3</strong> yang sesuai dengan teks!</p>
+                    <p>b. Jelaskan mengapa testis berada di luar rongga perut dan apa akibatnya jika suhunya terus-menerus terlalu tinggi!</p>
+                `,
+                illustration: `
+                    <div class="my-3 p-4 bg-white border border-slate-200 rounded-xl text-center">
+                        <p class="font-bold text-xs text-slate-700 mb-2">Sistem reproduksi laki-laki (tampak depan)</p>
+                        <svg viewBox="0 0 340 240" class="w-full max-w-xs mx-auto h-auto">
+                            <!-- Kandung kemih & prostat (5) -->
+                            <circle cx="170" cy="38" r="24" fill="#fef08a" stroke="#713f12" stroke-width="1.5"/>
+                            <ellipse cx="170" cy="68" rx="18" ry="11" fill="#d97706" stroke="#713f12" stroke-width="1.5"/>
+                            <line x1="188" y1="68" x2="235" y2="68" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="245" cy="68" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="245" y="72" text-anchor="middle" font-size="11" font-weight="bold">5</text>
+                            <!-- Skrotum (2) -->
+                            <ellipse cx="170" cy="168" rx="68" ry="48" fill="#fed7aa" stroke="#9a3412" stroke-width="2" stroke-dasharray="4 3"/>
+                            <line x1="115" y1="196" x2="82" y2="215" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="72" cy="218" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="72" y="222" text-anchor="middle" font-size="11" font-weight="bold">2</text>
+                            <!-- Testis (1) -->
+                            <ellipse cx="135" cy="170" rx="20" ry="28" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
+                            <ellipse cx="205" cy="170" rx="20" ry="28" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
+                            <line x1="215" y1="185" x2="255" y2="205" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="265" cy="208" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="265" y="212" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+                            <!-- Epididimis (3) -->
+                            <path d="M 118 145 Q 106 170, 118 195" fill="none" stroke="#7e22ce" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M 222 145 Q 234 170, 222 195" fill="none" stroke="#7e22ce" stroke-width="5" stroke-linecap="round"/>
+                            <line x1="228" y1="155" x2="262" y2="140" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="272" cy="136" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="272" y="140" text-anchor="middle" font-size="11" font-weight="bold">3</text>
+                            <!-- Vas deferens (4) -->
+                            <path d="M 118 188 Q 112 105, 160 74" fill="none" stroke="#2563eb" stroke-width="3"/>
+                            <path d="M 222 188 Q 228 105, 180 74" fill="none" stroke="#2563eb" stroke-width="3"/>
+                            <line x1="216" y1="112" x2="252" y2="105" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="262" cy="103" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="262" y="107" text-anchor="middle" font-size="11" font-weight="bold">4</text>
+                            <!-- Penis / Uretra (6) -->
+                            <rect x="158" y="84" width="24" height="118" fill="#fed7aa" stroke="#9a3412" stroke-width="1.5"/>
+                            <line x1="170" y1="79" x2="170" y2="202" stroke="#334155" stroke-width="2"/>
+                            <line x1="170" y1="202" x2="195" y2="220" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="205" cy="224" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="205" y="228" text-anchor="middle" font-size="11" font-weight="bold">6</text>
+                        </svg>
+                    </div>
+                `,
+                correct: "a) 1 = Testis, 2 = Skrotum, 3 = Epididimis. b) Testis berada di luar rongga perut agar suhunya terjaga sekitar 2°C lebih rendah daripada suhu tubuh. Jika suhu terus-menerus terlalu tinggi, proses pembentukan sperma (spermatogenesis) terganggu sehingga jumlah dan kualitas sperma menurun.",
+                explanation: "Rubrik Uraian 1: (a) Menyebutkan 1: Testis, 2: Skrotum, 3: Epididimis. (b) Menjelaskan fungsi regulasi suhu optimal spermatogenesis dan dampak penurunan kualitas/jumlah sperma."
+            },
+            {
+                id: 22,
+                section: "Bagian E • Uraian",
+                type: "essay",
+                points: 5,
+                text: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 text-xs sm:text-sm">
+                        <p class="font-bold text-slate-900 mb-1">Bacalah teks berikut dengan saksama! — Perjalanan Sel Telur Rani</p>
+                        <p>Dalam praktikum, Rani menyimak penjelasan gurunya. Setiap bulan, sebuah sel telur dilepaskan dari organ yang juga menghasilkan hormon estrogen dan progesteron. Sel telur masuk ke saluran sempit yang menjadi tempat bertemunya sel telur dan sperma. Jika dibuahi, sel telur bergerak menuju organ berotot tebal dan menempel pada lapisan dalam dindingnya yang kaya pembuluh darah.</p>
+                    </div>
+                    <p class="font-semibold">Pertanyaan:</p>
+                    <p>a. Perhatikan gambar! Sebutkan nama bagian bernomor <strong>1, 2, dan 4</strong> yang dimaksud dalam teks!</p>
+                    <p>b. Jelaskan apa yang terjadi pada lapisan dinding tersebut jika sel telur tidak dibuahi!</p>
+                `,
+                illustration: `
+                    <div class="my-3 p-4 bg-white border border-slate-200 rounded-xl text-center">
+                        <p class="font-bold text-xs text-slate-700 mb-2">Sistem reproduksi perempuan (tampak depan)</p>
+                        <svg viewBox="0 0 360 220" class="w-full max-w-xs mx-auto h-auto">
+                            <!-- Tuba Falopi (2) -->
+                            <path d="M 135 65 Q 75 40, 48 75" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M 225 65 Q 285 40, 312 75" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="278" y1="52" x2="305" y2="30" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="315" cy="24" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="315" y="28" text-anchor="middle" font-size="11" font-weight="bold">2</text>
+                            <!-- Ovarium (1) -->
+                            <ellipse cx="48" cy="100" rx="18" ry="26" fill="#eab308" stroke="#854d0e" stroke-width="1.5"/>
+                            <ellipse cx="312" cy="100" rx="18" ry="26" fill="#eab308" stroke="#854d0e" stroke-width="1.5"/>
+                            <line x1="312" y1="108" x2="312" y2="145" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="312" cy="156" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="312" y="160" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+                            <!-- Uterus / Miometrium (3) & Endometrium (4) -->
+                            <path d="M 130 58 Q 180 45, 230 58 Q 235 115, 195 142 L 165 142 Q 125 115, 130 58 Z" fill="#fda4af" stroke="#be123c" stroke-width="1.5"/>
+                            <path d="M 148 70 Q 180 62, 212 70 Q 214 108, 188 128 L 172 128 Q 146 108, 148 70 Z" fill="#be123c"/>
+                            <line x1="205" y1="95" x2="255" y2="128" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="265" cy="134" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="265" y="138" text-anchor="middle" font-size="11" font-weight="bold">3</text>
+                            <line x1="158" y1="105" x2="108" y2="132" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="98" cy="138" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="98" y="142" text-anchor="middle" font-size="11" font-weight="bold">4</text>
+                            <!-- Serviks (6) & Vagina (5) -->
+                            <rect x="166" y="142" width="28" height="16" fill="#f43f5e" stroke="#9f1239" stroke-width="1.5"/>
+                            <line x1="166" y1="150" x2="112" y2="165" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="102" cy="168" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="102" y="172" text-anchor="middle" font-size="11" font-weight="bold">6</text>
+                            <rect x="160" y="158" width="40" height="48" rx="10" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/>
+                            <line x1="188" y1="182" x2="245" y2="195" stroke="#0f172a" stroke-width="1.5"/>
+                            <circle cx="255" cy="198" r="11" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>
+                            <text x="255" y="202" text-anchor="middle" font-size="11" font-weight="bold">5</text>
+                        </svg>
+                    </div>
+                `,
+                correct: "a) 1 = Ovarium, 2 = Tuba falopi (oviduk), 4 = Endometrium (lapisan dalam dinding rahim). b) Jika sel telur tidak dibuahi, kadar hormon estrogen dan progesteron menurun sehingga lapisan dinding endometrium yang menebal akan meluruh bersama darah dan keluar melalui vagina sebagai peristiwa menstruasi.",
+                explanation: "Rubrik Uraian 2: (a) 1: Ovarium, 2: Tuba falopi, 4: Endometrium. (b) Peluruhan dinding endometrium (menstruasi) akibat turunnya estrogen dan progesteron."
+            },
+            {
+                id: 23,
+                section: "Bagian E • Uraian",
+                type: "essay",
+                points: 5,
+                text: `
+                    <p class="font-semibold mb-2">Amati grafik hormon berikut untuk menjawab pertanyaan!</p>
+                    <p>a. Sebutkan peristiwa pada <strong>hari ke-14</strong> dan hormon yang memicunya!</p>
+                    <p>b. Jelaskan mengapa kadar progesteron meningkat pada <strong>hari ke-15 sampai ke-25</strong> dan apa manfaatnya bagi uterus!</p>
+                    <p>c. Jelaskan perubahan kadar hormon dan dinding uterus pada <strong>hari ke-26 sampai ke-28</strong> jika tidak terjadi pembuahan!</p>
+                `,
+                illustration: `
+                    <div class="my-3 p-4 bg-white border border-slate-200 rounded-xl">
+                        <p class="text-center font-bold text-xs text-slate-800 mb-2">Kadar Hormon pada Siklus Menstruasi (28 Hari)</p>
+                        <svg viewBox="0 0 460 190" class="w-full max-w-lg mx-auto h-auto">
+                            <!-- Background Phases -->
+                            <rect x="40" y="15" width="70" height="140" fill="#fee2e2"/>
+                            <rect x="110" y="15" width="115" height="140" fill="#fef3c7"/>
+                            <rect x="225" y="15" width="22" height="140" fill="#dcfce7"/>
+                            <rect x="247" y="15" width="193" height="140" fill="#e0f2fe"/>
+                            <text x="75" y="28" text-anchor="middle" font-size="10" font-weight="bold">Haid</text>
+                            <text x="167" y="28" text-anchor="middle" font-size="10" font-weight="bold">Folikuler</text>
+                            <text x="236" y="28" text-anchor="middle" font-size="9" font-weight="bold">Ov.</text>
+                            <text x="343" y="28" text-anchor="middle" font-size="10" font-weight="bold">Luteal</text>
+                            <!-- Axes -->
+                            <rect x="40" y="15" width="400" height="140" fill="none" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Estrogen (Merah Solid) -->
+                            <path d="M 40 138 L 120 138 Q 175 130, 215 42 Q 235 42, 265 105 Q 305 112, 335 92 Q 385 110, 440 136" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+                            <!-- LH (Hijau Dash-Dot) -->
+                            <path d="M 40 146 L 185 146 Q 210 144, 224 45 Q 236 144, 260 146 L 440 146" fill="none" stroke="#15803d" stroke-width="2.5" stroke-dasharray="8 3 2 3"/>
+                            <!-- Progesteron (Biru Dashed) -->
+                            <path d="M 40 150 L 220 150 Q 260 142, 335 65 Q 385 75, 440 142" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                            <!-- FSH (Ungu Dotted) -->
+                            <path d="M 40 128 Q 85 122, 165 135 Q 218 112, 248 135 L 440 135" fill="none" stroke="#7e22ce" stroke-width="2.5" stroke-dasharray="2 3"/>
+                            <!-- X-Axis Labels -->
+                            <text x="40" y="168" text-anchor="middle" font-size="9">1</text>
+                            <text x="110" y="168" text-anchor="middle" font-size="9">5</text>
+                            <text x="180" y="168" text-anchor="middle" font-size="9">10</text>
+                            <text x="236" y="168" text-anchor="middle" font-size="9" font-weight="bold">14</text>
+                            <text x="310" y="168" text-anchor="middle" font-size="9">19</text>
+                            <text x="375" y="168" text-anchor="middle" font-size="9">24</text>
+                            <text x="440" y="168" text-anchor="middle" font-size="9">28</text>
+                        </svg>
+                        <div class="flex flex-wrap justify-center gap-3 text-[11px] mt-1 font-medium">
+                            <span class="text-red-600">━━ Estrogen</span>
+                            <span class="text-blue-700">╌╌ Progesteron</span>
+                            <span class="text-green-700">━·━ LH</span>
+                            <span class="text-purple-700">···· FSH</span>
+                        </div>
+                    </div>
+                `,
+                correct: "a) Peristiwa pada hari ke-14 adalah ovulasi (pelepasan sel telur dari ovarium) yang dipicu oleh lonjakan hormon LH. b) Kadar progesteron meningkat karena folikel yang pecah berubah menjadi korpus luteum yang mensekresikan progesteron; manfaatnya untuk menebalkan dan mempertahankan dinding endometrium agar siap menerima implantasi embrio. c) Pada hari ke-26–28, korpus luteum berdegenerasi sehingga kadar progesteron dan estrogen menurun drastis, menyebabkan dinding endometrium mulai meluruh (persiapan menstruasi).",
+                explanation: "Rubrik Uraian 3: (a) Ovulasi & hormon LH. (b) Korpus luteum menghasilkan progesteron untuk menebalkan endometrium. (c) Progesteron & estrogen turun drastis sehingga endometrium meluruh."
+            },
+            {
+                id: 24,
+                section: "Bagian E • Uraian",
+                type: "essay",
+                points: 5,
+                text: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 text-xs sm:text-sm">
+                        <p class="font-bold text-slate-900 mb-1">Bacalah wacana & tabel siklus hidup berikut!</p>
+                        <p class="mb-3">Setiap manusia mengalami perjalanan hidup yang diawali dari pembuahan dan berakhir pada usia lanjut. Pada masa remaja, tubuh mengalami pubertas: hormon seks mulai bekerja sehingga muncul ciri kelamin sekunder dan organ reproduksi mulai berfungsi. Perubahan ini sering diikuti perubahan emosi dan pergaulan, sehingga remaja perlu bekal pengetahuan agar mampu menjaga diri.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-[11px] border border-slate-300 bg-white">
+                                <tr class="bg-slate-200 font-bold">
+                                    <th class="p-1.5 border">Tahap</th>
+                                    <th class="p-1.5 border">A. Bayi</th>
+                                    <th class="p-1.5 border">B. Anak-anak</th>
+                                    <th class="p-1.5 border bg-emerald-100">C. Remaja</th>
+                                    <th class="p-1.5 border">D. Dewasa</th>
+                                    <th class="p-1.5 border">E. Lansia</th>
+                                </tr>
+                                <tr>
+                                    <td class="p-1.5 border font-bold">Usia</td>
+                                    <td class="p-1.5 border">0–2 th</td>
+                                    <td class="p-1.5 border">3–11 th</td>
+                                    <td class="p-1.5 border bg-emerald-50">12–18 th</td>
+                                    <td class="p-1.5 border">19–59 th</td>
+                                    <td class="p-1.5 border">60 th ke atas</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-1.5 border font-bold">Ciri utama</td>
+                                    <td class="p-1.5 border">Tumbuh sangat cepat</td>
+                                    <td class="p-1.5 border">Belajar, tumbuh stabil</td>
+                                    <td class="p-1.5 border bg-emerald-50">Pubertas, ciri kelamin sekunder muncul</td>
+                                    <td class="p-1.5 border">Organ reproduksi matang</td>
+                                    <td class="p-1.5 border">Fungsi organ menurun</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="font-semibold">Pertanyaan:</p>
+                    <p>a. Pada tahap manakah kamu saat ini berada? Sebutkan <strong>dua ciri kelamin sekunder</strong> yang muncul pada tahap tersebut untuk laki-laki dan perempuan masing-masing!</p>
+                    <p>b. Mengapa tahap C disebut masa yang paling memerlukan bimbingan orang tua dan guru? Jelaskan dengan <strong>dua alasan</strong>!</p>
+                    <p>c. Berdasarkan wacana, apa yang dimaksud <strong>pubertas</strong> dan hormon apa yang berperan pada laki-laki dan perempuan?</p>
+                `,
+                correct: "a) Tahap C (Remaja, usia 12–18 tahun). Ciri sekunder laki-laki: suara membesar/berat, tumbuh jakun, dada membidang, tumbuh rambut di ketiak/kemaluan/wajah. Ciri sekunder perempuan: pinggul membesar, payudara membesar, tumbuh rambut di ketiak dan sekitar kemaluan. b) Karena pada masa remaja terjadi perubahan emosi yang masih labil serta pengaruh pergaulan/lingkungan yang luas sehingga remaja membutuhkan arahan untuk menjaga kesehatan reproduksi dan perilaku. c) Pubertas adalah masa ketika hormon seks mulai bekerja sehingga muncul ciri kelamin sekunder dan organ reproduksi mulai berfungsi matang. Hormon laki-laki: Testosteron; Hormon perempuan: Estrogen dan Progesteron.",
+                explanation: "Rubrik Uraian 4: (a) Tahap C + masing-masing 2 ciri sekunder. (b) 2 alasan psikologis & pergaulan. (c) Definisi pubertas + hormon testosteron & estrogen/progesteron."
+            },
+            {
+                id: 25,
+                section: "Bagian E • Uraian",
+                type: "essay",
+                points: 5,
+                text: `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-3 text-xs sm:text-sm">
+                        <p class="font-bold text-slate-900 mb-2">Perhatikan tabel beberapa penyakit sistem reproduksi berikut!</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs border border-slate-300 bg-white">
+                                <thead>
+                                    <tr class="bg-slate-200 font-bold text-left">
+                                        <th class="p-2 border">Penyakit</th>
+                                        <th class="p-2 border">Penyebab</th>
+                                        <th class="p-2 border">Contoh gejala/dampak</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="p-2 border font-semibold">Gonore</td><td class="p-2 border">Bakteri Neisseria gonorrhoeae</td><td class="p-2 border">Nyeri saat buang air kecil, keluar nanah</td></tr>
+                                    <tr><td class="p-2 border font-semibold">Sifilis</td><td class="p-2 border">Bakteri Treponema pallidum</td><td class="p-2 border">Luka tidak nyeri pada kelamin, dapat menyebar ke organ lain</td></tr>
+                                    <tr><td class="p-2 border font-semibold">HIV/AIDS</td><td class="p-2 border">Virus HIV</td><td class="p-2 border">Daya tahan tubuh menurun drastis</td></tr>
+                                    <tr><td class="p-2 border font-semibold">Kandidiasis</td><td class="p-2 border">Jamur Candida albicans</td><td class="p-2 border">Gatal dan keputihan tidak normal</td></tr>
+                                    <tr><td class="p-2 border font-semibold">Kanker serviks</td><td class="p-2 border">Virus HPV</td><td class="p-2 border">Sering tanpa gejala awal</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="font-semibold">Pertanyaan:</p>
+                    <p>a. Berdasarkan tabel di atas, kelompokkan penyakit tersebut menurut penyebabnya (<strong>bakteri, virus, jamur</strong>)!</p>
+                    <p>b. Mengapa pemeriksaan rutin penting untuk mencegah kanker serviks menjadi parah? Jelaskan!</p>
+                    <p>c. Sebutkan <strong>tiga cara</strong> menjaga kesehatan organ reproduksi pada remaja!</p>
+                `,
+                correct: "a) Bakteri: Gonore dan Sifilis; Virus: HIV/AIDS dan Kanker serviks; Jamur: Kandidiasis. b) Karena kanker serviks sering tidak menimbulkan gejala pada tahap awal, sehingga pemeriksaan rutin (deteksi dini seperti IVA/Pap smear) membantu menemukan kelainan sel lebih cepat sebelum berkembang menjadi stadium lanjut yang berbahaya. c) 1. Membersihkan organ reproduksi secara rutin dan mengeringkannya agar tidak lembap; 2. Mengganti pakaian dalam minimal 2 kali sehari dan memakai bahan katun yang menyerap keringat; 3. Menghindari pergaulan bebas serta menggunakan pembalut bersih saat menstruasi.",
+                explanation: "Rubrik Uraian 5: (a) Pengelompokan tepat 5 penyakit. (b) Deteksi dini karena tanpa gejala awal. (c) 3 cara menjaga kebersihan & kesehatan reproduksi."
+            }
+        ];
+
+        // ---------------------------------------------------------------------
+        // 2. STATE APLIKASI UJIAN
+        // ---------------------------------------------------------------------
+        let examState = {
+            active: false,
+            student: null,
+            attemptNumber: 1,
+            currentIndex: 0,
+            answers: {}, // { questionId: answerValue }
+            secondsRemaining: 60 * 60, // 60 menit
+            timerInterval: null,
+            violationTriggered: false
+        };
+
+        let adminUnsubscribe = null;
+        let cachedAdminResults = [];
+
+        // ---------------------------------------------------------------------
+        // 3. HELPER UI (TOAST & CUSTOM MODAL - TANPA ALERT/CONFIRM)
+        // ---------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white border-slate-700',
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                error: 'bg-rose-700 text-white border-rose-600',
+                warning: 'bg-amber-600 text-white border-amber-500'
+            };
+            el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold pointer-events-auto transition-all`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal({ title, message, type = 'info', showInput = false, placeholder = '', buttons = [] }) {
+            const modal = document.getElementById('custom-modal');
+            const iconBox = document.getElementById('modal-icon');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const inputWrap = document.getElementById('modal-input-wrapper');
+            const inputEl = document.getElementById('modal-input');
+            const actionsEl = document.getElementById('modal-actions');
+
+            const iconStyles = {
+                info: { bg: 'bg-blue-100 text-blue-600', svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+                warning: { bg: 'bg-amber-100 text-amber-600', svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>' },
+                danger: { bg: 'bg-rose-100 text-rose-600', svg: '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>' }
+            };
+
+            const st = iconStyles[type] || iconStyles.info;
+            iconBox.className = `w-12 h-12 rounded-full flex items-center justify-center mb-4 mx-auto ${st.bg}`;
+            iconBox.innerHTML = st.svg;
+            titleEl.textContent = title;
+            msgEl.innerHTML = message;
+
+            if (showInput) {
+                inputWrap.classList.remove('hidden');
+                inputEl.value = '';
+                inputEl.placeholder = placeholder || 'KETIK TOKEN';
+            } else {
+                inputWrap.classList.add('hidden');
+            }
+
+            actionsEl.innerHTML = '';
+            buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = btn.label;
+                b.className = btn.primary
+                    ? 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition-all'
+                    : 'px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all';
+                b.onclick = () => btn.onClick(inputEl.value);
+                actionsEl.appendChild(b);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (showInput) setTimeout(() => inputEl.focus(), 100);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. LOGIN & ROLE SWITCHING
+        // ---------------------------------------------------------------------
+        window.switchLoginRole = function(role) {
+            const tabSiswa = document.getElementById('tab-siswa');
+            const tabAdmin = document.getElementById('tab-admin');
+            const formSiswa = document.getElementById('form-login-siswa');
+            const formAdmin = document.getElementById('form-login-admin');
+
+            if (role === 'siswa') {
+                tabSiswa.className = "py-3.5 text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white transition-all";
+                tabAdmin.className = "py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all";
+                formSiswa.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                tabAdmin.className = "py-3.5 text-sm font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white transition-all";
+                tabSiswa.className = "py-3.5 text-sm font-semibold text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-all";
+                formAdmin.classList.remove('hidden');
+                formSiswa.classList.add('hidden');
+            }
+        };
+
+        window.handleSiswaLogin = async function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('input-nama').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim().toUpperCase();
+            const absen = document.getElementById('input-absen').value.trim();
+
+            if (!nama || !kelas || !absen) {
+                showToast("Harap lengkapi Nama, Kelas, dan Nomor Absen.", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-start-exam');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Memeriksa Akses Ujian...</span>`;
+
+            try {
+                const check = await window.dbService.checkAndIncrementAttempt(nama, kelas, absen);
+                if (!check.allowed) {
+                    openModal({
+                        title: "Akses Ujian Terkunci",
+                        message: `Siswa atas nama <strong>${nama}</strong> (${kelas} / Absen ${absen}) telah mencapai batas maksimal pengerjaan sebanyak <strong>2 kali</strong>.<br><br>Silakan hubungi Guru / Admin untuk membuka kembali akses ujian Anda.`,
+                        type: "danger",
+                        buttons: [{ label: "Mengerti", primary: true, onClick: closeModal }]
+                    });
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>Mulai Mengerjakan (60 Menit)</span>`;
+                    return;
+                }
+
+                // Mulai Sesi Ujian
+                startExamSession({ nama, kelas, absen }, check.attempts);
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal memulai sesi ujian. Coba lagi.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Mulai Mengerjakan (60 Menit)</span>`;
+            }
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const pass = document.getElementById('input-admin-pass').value;
+            if (pass === 'sminusa123bio') {
+                document.getElementById('input-admin-pass').value = '';
+                openAdminDashboard();
+            } else {
+                showToast("Password Admin salah!", "error");
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 5. KEAMANAN ANTI-PINDAH APLIKASI / TAB & FULLSCREEN
+        // ---------------------------------------------------------------------
+        function triggerSecurityLockout(reasonText) {
+            if (!examState.active || examState.violationTriggered) return;
+            examState.violationTriggered = true;
+            examState.active = false;
+            clearInterval(examState.timerInterval);
+
+            // Simpan catatan pelanggaran ke database
+            const scoreObj = calculateObjectiveScore();
+            window.dbService.saveExamResult({
+                nama: examState.student.nama,
+                kelas: examState.student.kelas,
+                absen: examState.student.absen,
+                attemptNumber: examState.attemptNumber,
+                status: `Ditutup Otomatis (${reasonText})`,
+                objectiveScore: scoreObj.earned,
+                maxObjectiveScore: scoreObj.max,
+                answers: examState.answers,
+                submittedAt: new Date().toISOString()
+            });
+
+            // Tutup layar ujian dan kembalikan siswa ke halaman login
+            document.getElementById('view-exam').classList.add('hidden');
+            document.getElementById('view-submitted').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+
+            openModal({
+                title: "Ujian Ditutup Otomatis!",
+                message: `Sistem keamanan mendeteksi Anda meninggalkan layar ujian (<strong>${reasonText}</strong>).<br><br>Sesi ujian langsung ditutup dan tercatat sebagai 1 kali percobaan (Sisa kesempatan Anda: <strong>${Math.max(0, 2 - examState.attemptNumber)} kali</strong>). Silakan login kembali.`,
+                type: "danger",
+                buttons: [{ label: "Kembali ke Login", primary: true, onClick: closeModal }]
+            });
+        }
+
+        // Deteksi pindah tab / minimize / buka aplikasi lain
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && examState.active) {
+                triggerSecurityLockout("Membuka tab/aplikasi lain");
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (examState.active) {
+                triggerSecurityLockout("Keluar dari jendela ujian");
+            }
+        });
+
+        // Blokir klik kanan dan pintasan keyboard berbahaya saat ujian aktif
+        document.addEventListener('contextmenu', (e) => {
+            if (examState.active) e.preventDefault();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!examState.active) return;
+            if (
+                (e.ctrlKey && ['c', 'v', 'x', 'u', 'p', 's', 't', 'n', 'w'].includes(e.key.toLowerCase())) ||
+                (e.altKey && e.key === 'Tab') ||
+                e.key === 'F12'
+            ) {
+                e.preventDefault();
+                showToast("Pintasan keyboard dinonaktifkan selama ujian!", "warning");
+            }
+        });
+
+        // ---------------------------------------------------------------------
+        // 6. LOGIKA PENGERJAAN UJIAN & TIMER 60 MENIT
+        // ---------------------------------------------------------------------
+        function startExamSession(student, attemptNumber) {
+            examState = {
+                active: true,
+                student,
+                attemptNumber,
+                currentIndex: 0,
+                answers: {},
+                secondsRemaining: 60 * 60, // 60 Menit hitung mundur
+                timerInterval: null,
+                violationTriggered: false
+            };
+
+            // Coba masuk mode layar penuh
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+
+            document.getElementById('header-student-name').textContent = student.nama;
+            document.getElementById('header-student-meta').textContent = `Kelas ${student.kelas} • Absen ${student.absen} • Percobaan ke-${attemptNumber} dari 2`;
+
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-submitted').classList.add('hidden');
+            document.getElementById('view-exam').classList.remove('hidden');
+
+            renderQuestionGrid();
+            renderCurrentQuestion();
+            startCountdownTimer();
+        }
+
+        function startCountdownTimer() {
+            clearInterval(examState.timerInterval);
+            updateTimerUI();
+
+            examState.timerInterval = setInterval(() => {
+                if (!examState.active) {
+                    clearInterval(examState.timerInterval);
+                    return;
+                }
+                examState.secondsRemaining--;
+                updateTimerUI();
+
+                if (examState.secondsRemaining <= 0) {
+                    clearInterval(examState.timerInterval);
+                    showToast("Waktu 60 menit telah habis! Mengirim jawaban otomatis...", "warning");
+                    finalizeAndSubmitExam("Waktu Habis (Otomatis)");
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(examState.secondsRemaining / 60);
+            const secs = examState.secondsRemaining % 60;
+            const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            const el = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            el.textContent = display;
+
+            if (examState.secondsRemaining <= 300) {
+                box.className = "flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 font-mono font-bold text-sm sm:text-base animate-pulse";
+            }
+        }
+
+        function isQuestionAnswered(q) {
+            const ans = examState.answers[q.id];
+            if (ans === undefined || ans === null) return false;
+            if (Array.isArray(ans)) return ans.length > 0;
+            if (typeof ans === 'string') return ans.trim().length > 0;
+            return true;
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            let answeredCount = 0;
+
+            EXAM_QUESTIONS.forEach((q, idx) => {
+                const answered = isQuestionAnswered(q);
+                if (answered) answeredCount++;
+
+                const isCurrent = idx === examState.currentIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = idx + 1;
+
+                let cls = "h-10 rounded-xl font-bold text-xs transition-all flex items-center justify-center ";
+                if (isCurrent) {
+                    cls += "border-2 border-blue-600 bg-blue-50 text-blue-800 shadow-sm";
+                } else if (answered) {
+                    cls += "bg-emerald-600 text-white hover:bg-emerald-700";
+                } else {
+                    cls += "bg-slate-100 text-slate-600 border border-slate-300 hover:bg-slate-200";
+                }
+                btn.className = cls;
+                btn.onclick = () => {
+                    examState.currentIndex = idx;
+                    renderCurrentQuestion();
+                    renderQuestionGrid();
+                };
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('answered-counter').textContent = `${answeredCount} / ${EXAM_QUESTIONS.length} Terjawab`;
+        }
+
+        function renderCurrentQuestion() {
+            const q = EXAM_QUESTIONS[examState.currentIndex];
+            const total = EXAM_QUESTIONS.length;
+
+            document.getElementById('q-section-badge').textContent = q.section;
+            document.getElementById('q-number-label').textContent = `Soal ${examState.currentIndex + 1} dari ${total}`;
+
+            const contentEl = document.getElementById('q-content');
+            contentEl.innerHTML = `
+                <div class="font-medium text-slate-900 leading-relaxed">${q.text}</div>
+                ${q.illustration ? q.illustration : ''}
+            `;
+
+            const optionsEl = document.getElementById('q-options');
+            optionsEl.innerHTML = '';
+            const currentAns = examState.answers[q.id];
+
+            if (q.type === 'single') {
+                q.options.forEach(opt => {
+                    const selected = currentAns === opt.key;
+                    const label = document.createElement('label');
+                    label.className = `flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        selected ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }`;
+                    label.innerHTML = `
+                        <input type="radio" name="q_${q.id}" value="${opt.key}" ${selected ? 'checked' : ''} class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs uppercase ${selected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${opt.key}</span>
+                        <span class="text-sm font-medium text-slate-800 flex-1">${opt.text}</span>
+                    `;
+                    label.querySelector('input').addEventListener('change', () => {
+                        examState.answers[q.id] = opt.key;
+                        renderCurrentQuestion();
+                        renderQuestionGrid();
+                    });
+                    optionsEl.appendChild(label);
+                });
+            } else if (q.type === 'multiple') {
+                const selectedArr = Array.isArray(currentAns) ? currentAns : [];
+                const hint = document.createElement('p');
+                hint.className = "text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200";
+                hint.textContent = "Petunjuk: Centang lebih dari satu pernyataan yang benar.";
+                optionsEl.appendChild(hint);
+
+                q.options.forEach(opt => {
+                    const checked = selectedArr.includes(opt.key);
+                    const label = document.createElement('label');
+                    label.className = `flex items-center gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                        checked ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }`;
+                    label.innerHTML = `
+                        <input type="checkbox" value="${opt.key}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs uppercase ${checked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${opt.key}</span>
+                        <span class="text-sm font-medium text-slate-800 flex-1">${opt.text}</span>
+                    `;
+                    label.querySelector('input').addEventListener('change', (e) => {
+                        let updated = Array.isArray(examState.answers[q.id]) ? [...examState.answers[q.id]] : [];
+                        if (e.target.checked) {
+                            if (!updated.includes(opt.key)) updated.push(opt.key);
+                        } else {
+                            updated = updated.filter(k => k !== opt.key);
+                        }
+                        examState.answers[q.id] = updated.sort();
+                        renderCurrentQuestion();
+                        renderQuestionGrid();
+                    });
+                    optionsEl.appendChild(label);
+                });
+            } else if (q.type === 'boolean') {
+                const choices = [
+                    { key: 'B', label: 'BENAR (B)' },
+                    { key: 'S', label: 'SALAH (S)' }
+                ];
+                const wrap = document.createElement('div');
+                wrap.className = "grid grid-cols-2 gap-4 pt-2";
+                choices.forEach(ch => {
+                    const selected = currentAns === ch.key;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `p-4 rounded-xl border-2 font-bold text-sm transition-all ${
+                        selected
+                            ? (ch.key === 'B' ? 'border-emerald-600 bg-emerald-600 text-white shadow' : 'border-rose-600 bg-rose-600 text-white shadow')
+                            : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                    }`;
+                    btn.textContent = ch.label;
+                    btn.onclick = () => {
+                        examState.answers[q.id] = ch.key;
+                        renderCurrentQuestion();
+                        renderQuestionGrid();
+                    };
+                    wrap.appendChild(btn);
+                });
+                optionsEl.appendChild(wrap);
+            } else if (q.type === 'matching') {
+                const label = document.createElement('label');
+                label.className = "block text-xs font-bold uppercase text-slate-500 mb-2";
+                label.textContent = "Pilih Pasangan Jawaban yang Tepat:";
+                optionsEl.appendChild(label);
+
+                const select = document.createElement('select');
+                select.className = "w-full p-4 rounded-xl border-2 border-slate-300 bg-white font-semibold text-sm text-slate-800 focus:outline-none focus:border-emerald-600";
+                select.innerHTML = `<option value="">-- Pilih Jawaban Menjodohkan --</option>` +
+                    q.choices.map(c => `<option value="${c}" ${currentAns === c ? 'selected' : ''}>${c}</option>`).join('');
+                select.onchange = (e) => {
+                    examState.answers[q.id] = e.target.value;
+                    renderQuestionGrid();
+                };
+                optionsEl.appendChild(select);
+            } else if (q.type === 'essay') {
+                const label = document.createElement('label');
+                label.className = "block text-xs font-bold uppercase text-slate-500 mb-2";
+                label.textContent = "Tuliskan Jawaban Uraian Anda Secara Lengkap (a, b, c):";
+                optionsEl.appendChild(label);
+
+                const textarea = document.createElement('textarea');
+                textarea.rows = 6;
+                textarea.placeholder = "Ketik jawaban uraian Anda dengan jelas di sini...";
+                textarea.className = "w-full p-4 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-600 text-sm text-slate-800 leading-relaxed";
+                textarea.value = currentAns || '';
+                textarea.oninput = (e) => {
+                    examState.answers[q.id] = e.target.value;
+                    renderQuestionGrid();
+                };
+                optionsEl.appendChild(textarea);
+            }
+
+            // Tombol Navigasi & Tombol Kirim Jawaban HANYA DI NOMOR TERAKHIR
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit-exam');
+
+            btnPrev.disabled = examState.currentIndex === 0;
+
+            if (examState.currentIndex === total - 1) {
+                btnNext.classList.add('hidden');
+                btnSubmit.classList.remove('hidden');
+                btnSubmit.classList.add('flex');
+            } else {
+                btnNext.classList.remove('hidden');
+                btnSubmit.classList.add('hidden');
+                btnSubmit.classList.remove('flex');
+            }
+        }
+
+        window.navigateQuestion = function(delta) {
+            const nextIdx = examState.currentIndex + delta;
+            if (nextIdx >= 0 && nextIdx < EXAM_QUESTIONS.length) {
+                examState.currentIndex = nextIdx;
+                renderCurrentQuestion();
+                renderQuestionGrid();
+            }
+        };
+
+        // ---------------------------------------------------------------------
+        // 7. PENILAIAN OTOMATIS & PENGIRIMAN JAWABAN (SISWA TIDAK MELIHAT SKOR/KUNCI)
+        // ---------------------------------------------------------------------
+        function calculateObjectiveScore() {
+            let earned = 0;
+            let max = 0;
+
+            EXAM_QUESTIONS.forEach(q => {
+                if (q.type === 'essay') return;
+                max += q.points;
+                const ans = examState.answers[q.id];
+
+                if (q.type === 'single' || q.type === 'boolean' || q.type === 'matching') {
+                    if (ans === q.correct) earned += q.points;
+                } else if (q.type === 'multiple') {
+                    if (Array.isArray(ans) && Array.isArray(q.correct)) {
+                        const aSorted = [...ans].sort().join(',');
+                        const cSorted = [...q.correct].sort().join(',');
+                        if (aSorted === cSorted) {
+                            earned += q.points;
+                        } else {
+                            // Skor parsial proporsional jika sebagian benar tanpa salah
+                            const wrongChosen = ans.some(x => !q.correct.includes(x));
+                            if (!wrongChosen && ans.length > 0) {
+                                earned += Math.round((ans.length / q.correct.length) * q.points);
+                            }
+                        }
+                    }
+                }
+            });
+
+            return { earned, max };
+        }
+
+        window.confirmSubmitExam = function() {
+            const unanswered = EXAM_QUESTIONS.filter(q => !isQuestionAnswered(q)).length;
+            const warningText = unanswered > 0
+                ? `Masih ada <strong>${unanswered} soal</strong> yang belum Anda jawab. Apakah Anda yakin ingin mengirim jawaban sekarang?`
+                : `Semua soal telah terjawab. Apakah Anda yakin ingin mengirim jawaban ujian sekarang?`;
+
+            openModal({
+                title: "Konfirmasi Kirim Jawaban",
+                message: warningText,
+                type: "warning",
+                buttons: [
+                    { label: "Batal, Periksa Lagi", primary: false, onClick: closeModal },
+                    {
+                        label: "Ya, Kirim Jawaban",
+                        primary: true,
+                        onClick: () => {
+                            closeModal();
+                            finalizeAndSubmitExam("Selesai Dikerjakan");
+                        }
+                    }
+                ]
+            });
+        };
+
+        async function finalizeAndSubmitExam(statusText) {
+            examState.active = false;
+            clearInterval(examState.timerInterval);
+
+            const scoreObj = calculateObjectiveScore();
+            await window.dbService.saveExamResult({
+                nama: examState.student.nama,
+                kelas: examState.student.kelas,
+                absen: examState.student.absen,
+                attemptNumber: examState.attemptNumber,
+                status: statusText,
+                objectiveScore: scoreObj.earned,
+                maxObjectiveScore: scoreObj.max,
+                answers: examState.answers,
+                submittedAt: new Date().toISOString()
+            });
+
+            // Tampilkan halaman selesai TANPA menampilkan kunci jawaban atau nilai
+            document.getElementById('done-nama').textContent = examState.student.nama;
+            document.getElementById('done-kelas').textContent = `${examState.student.kelas} / Absen ${examState.student.absen}`;
+
+            document.getElementById('view-exam').classList.add('hidden');
+            document.getElementById('view-submitted').classList.remove('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. TOKEN KELUAR WAJIB: SANXH
+        // ---------------------------------------------------------------------
+        window.promptExitToken = function(isAfterSubmit = false) {
+            openModal({
+                title: "Masukkan Token Keluar",
+                message: isAfterSubmit
+                    ? "Masukkan <strong>Token Keluar</strong> dari pengawas untuk mengakhiri sesi dan kembali ke halaman login."
+                    : "Ujian sedang berlangsung. Anda belum dapat keluar sebelum memasukkan <strong>Token Keluar</strong> yang diberikan oleh Guru/Pengawas.",
+                type: "danger",
+                showInput: true,
+                placeholder: "TOKEN KELUAR",
+                buttons: [
+                    { label: "Batal", primary: false, onClick: closeModal },
+                    {
+                        label: "Verifikasi Token",
+                        primary: true,
+                        onClick: (val) => {
+                            if (val.trim().toUpperCase() === 'SANXH') {
+                                closeModal();
+                                examState.active = false;
+                                clearInterval(examState.timerInterval);
+                                if (document.fullscreenElement) {
+                                    document.exitFullscreen().catch(() => {});
+                                }
+                                document.getElementById('view-exam').classList.add('hidden');
+                                document.getElementById('view-submitted').classList.add('hidden');
+                                document.getElementById('view-login').classList.remove('hidden');
+                                showToast("Token valid. Berhasil keluar dari sesi ujian.", "success");
+                            } else {
+                                showToast("Token Keluar salah! Hubungi pengawas.", "error");
+                            }
+                        }
+                    }
+                ]
+            });
+        };
+
+        // ---------------------------------------------------------------------
+        // 9. DASHBOARD ADMIN / GURU (UNLOCK AKSES > 2X, NILAI & KUNCI JAWABAN)
+        // ---------------------------------------------------------------------
+        function openAdminDashboard() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-admin').classList.remove('hidden');
+            renderMasterAnswerKey();
+
+            if (adminUnsubscribe) adminUnsubscribe();
+            adminUnsubscribe = window.dbService.subscribeAdminData(
+                (limitsList) => renderStudentLimitsTable(limitsList),
+                (resultsList) => {
+                    cachedAdminResults = resultsList;
+                    renderExamResultsTable(resultsList);
+                }
+            );
+        }
+
+        window.logoutAdmin = function() {
+            if (adminUnsubscribe) adminUnsubscribe();
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+        };
+
+        window.switchAdminTab = function(tab) {
+            const btnRes = document.getElementById('admin-tab-results');
+            const btnKey = document.getElementById('admin-tab-key');
+            const panelRes = document.getElementById('admin-panel-results');
+            const panelKey = document.getElementById('admin-panel-key');
+
+            if (tab === 'results') {
+                btnRes.className = "px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold";
+                btnKey.className = "px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold";
+                panelRes.classList.remove('hidden');
+                panelKey.classList.add('hidden');
+            } else {
+                btnKey.className = "px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold";
+                btnRes.className = "px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold";
+                panelKey.classList.remove('hidden');
+                panelRes.classList.add('hidden');
+            }
+        };
+
+        function renderStudentLimitsTable(list) {
+            const tbody = document.getElementById('table-student-limits');
+            const lockedCount = list.filter(s => (s.attempts || 0) >= 2).length;
+            document.getElementById('stat-locked-students').textContent = lockedCount;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Belum ada siswa yang login.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(s => {
+                const isLocked = (s.attempts || 0) >= 2;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-semibold text-slate-900">${s.nama}</td>
+                        <td class="py-3 px-4">${s.kelas}</td>
+                        <td class="py-3 px-4">${s.absen}</td>
+                        <td class="py-3 px-4 font-mono font-bold">${s.attempts || 0} / 2</td>
+                        <td class="py-3 px-4">
+                            ${isLocked
+                                ? '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">Terkunci (Batas Tercapai)</span>'
+                                : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Aktif / Diizinkan</span>'
+                            }
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button type="button" onclick="unlockStudentAccess('${s.key}', '${s.nama}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+                                Buka Akses Ujian
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.unlockStudentAccess = async function(key, nama) {
+            await window.dbService.resetStudentAttempts(key);
+            showToast(`Akses ujian untuk ${nama} berhasil dibuka kembali (0/2)!`, "success");
+        };
+
+        function renderExamResultsTable(list) {
+            const tbody = document.getElementById('table-exam-results');
+            document.getElementById('stat-total-submissions').textContent = list.length;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Belum ada hasil ujian yang tersimpan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((r, idx) => {
+                const dateStr = r.submittedAt ? new Date(r.submittedAt).toLocaleString('id-ID') : '-';
+                const isViolation = (r.status || '').includes('Ditutup Otomatis');
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 text-xs text-slate-500">${dateStr}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900">${r.nama}</td>
+                        <td class="py-3 px-4 text-xs">${r.kelas} • Absen ${r.absen} (Ke-${r.attemptNumber || 1})</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isViolation ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                                ${r.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 font-extrabold text-blue-700">${r.objectiveScore} / ${r.maxObjectiveScore}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button type="button" onclick="inspectStudentSubmission(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+                                Lihat Jawaban
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.inspectStudentSubmission = function(idx) {
+            const record = cachedAdminResults[idx];
+            if (!record) return;
+
+            document.getElementById('detail-modal-title').textContent = `${record.nama} (${record.kelas} - Absen ${record.absen})`;
+            document.getElementById('detail-modal-subtitle').textContent = `Status: ${record.status} • Skor Objektif (A-D): ${record.objectiveScore}/${record.maxObjectiveScore}`;
+
+            const body = document.getElementById('detail-modal-body');
+            body.innerHTML = EXAM_QUESTIONS.map((q, i) => {
+                const ans = record.answers ? record.answers[q.id] : undefined;
+                const displayAns = Array.isArray(ans) ? ans.join(', ').toUpperCase() : (ans || '<em class="text-slate-400">Tidak dijawab</em>');
+                const displayKey = Array.isArray(q.correct) ? q.correct.join(', ').toUpperCase() : q.correct;
+
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+                        <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+                            <span>Soal No. ${i + 1} (${q.section})</span>
+                        </div>
+                        <div class="text-slate-800 font-medium mb-2 text-xs sm:text-sm">${q.text}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <div class="p-2.5 rounded-lg bg-white border border-slate-200">
+                                <span class="font-bold text-slate-500 block">Jawaban Siswa:</span>
+                                <span class="text-slate-900 font-semibold whitespace-pre-line">${displayAns}</span>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                                <span class="font-bold text-emerald-700 block">Kunci Master:</span>
+                                <span class="text-emerald-900 font-semibold whitespace-pre-line">${displayKey}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const modal = document.getElementById('admin-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('admin-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function renderMasterAnswerKey() {
+            const container = document.getElementById('answer-key-container');
+            container.innerHTML = EXAM_QUESTIONS.map((q, idx) => {
+                const keyStr = Array.isArray(q.correct) ? q.correct.join(', ').toUpperCase() : q.correct.toUpperCase();
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-emerald-700">No. ${idx + 1} • ${q.section}</span>
+                            <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">Bobot: ${q.points} Poin</span>
+                        </div>
+                        <div class="text-sm font-medium text-slate-900 mb-2">${q.text}</div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+                            <p class="font-bold text-emerald-900">Kunci Jawaban: ${q.type === 'essay' ? q.correct : keyStr}</p>
+                            <p class="text-emerald-800"><strong>Pembahasan:</strong> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.exportResultsCSV = function() {
+            if (!cachedAdminResults.length) {
+                showToast("Belum ada data hasil ujian untuk diunduh.", "warning");
+                return;
+            }
+            const headers = ["Waktu Kirim", "Nama Siswa", "Kelas", "No Absen", "Percobaan Ke", "Status", "Skor Objektif (Max 75)", "Uraian 21", "Uraian 22", "Uraian 23", "Uraian 24", "Uraian 25"];
+            const rows = cachedAdminResults.map(r => [
+                `"${r.submittedAt || ''}"`,
+                `"${(r.nama || '').replace(/"/g, '""')}"`,
+                `"${r.kelas || ''}"`,
+                `"${r.absen || ''}"`,
+                r.attemptNumber || 1,
+                `"${r.status || ''}"`,
+                r.objectiveScore || 0,
+                `"${((r.answers && r.answers[21]) || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+                `"${((r.answers && r.answers[22]) || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+                `"${((r.answers && r.answers[23]) || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+                `"${((r.answers && r.answers[24]) || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+                `"${((r.answers && r.answers[25]) || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Hasil_SAS_IPA_Kelas9.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+    </script>
+</body>
+</html>
